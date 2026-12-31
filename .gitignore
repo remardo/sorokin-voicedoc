@@ -5,3 +5,6 @@ dist/
 *.png
 *.json.tmp
 qa-*.cjs
+
+!public/blog/
+!public/blog/**
