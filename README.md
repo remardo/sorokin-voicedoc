@@ -1,6 +1,6 @@
 # Голос в документ
 
-Статический сервис для расшифровки коротких голосовых сообщений и составления документа. Адрес: https://voice.sorokintech.ru.
+Статический сервис для расшифровки коротких голосовых сообщений и составления документа. Адрес: https://golos.sorokintech.ru.
 
 ## Что работает
 
@@ -48,3 +48,4 @@ Dockerfile собирает приложение в Node 22 и обслужив�
 - https://huggingface.co/docs/transformers.js/en/api/pipelines
 - https://huggingface.co/onnx-community/whisper-tiny
 - https://huggingface.co/docs/transformers.js/en/index
+

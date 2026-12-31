@@ -1,3 +1,4 @@
 User-agent: *
 Allow: /
-Sitemap: https://voice.sorokintech.ru/sitemap.xml
+Sitemap: https://golos.sorokintech.ru/sitemap.xml
+
