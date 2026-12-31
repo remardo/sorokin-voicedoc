@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {newDocument,sampleDocument,timeLabel,normalizeSegments,parseDocument,validateDocument,documentHTML,documentText} from '../src/core.js';
+test('draft roundtrip keeps incomplete fields without audio',()=>{const p=newDocument();p.title='';p.segments=[{start:0,end:0,text:''}];assert.deepEqual(parseDocument(JSON.stringify(p)),p);assert(validateDocument(p).length);});
+test('sample exports a real transcript and manually authored tasks',()=>{const p=sampleDocument();assert.deepEqual(validateDocument(p),[]);assert(documentText(p).includes('Анна: подготовить'));assert(documentText(p).includes('[00:00]'));assert(documentHTML(p).includes('Договорённости'));});
+test('HTML metacharacters in all document fields remain literal',()=>{const p=sampleDocument();p.title='<script>alert(1)</script>';p.date='<img src=x>';p.tasks='<b>literal</b>';p.segments[0].text='<iframe src=x>';const html=documentHTML(p);assert(!html.includes('<script>'));assert(!html.includes('<img src=x>'));assert(html.includes('&lt;iframe'));assert(html.includes('&lt;b&gt;'));});
+test('malformed structure and timestamps rejected',()=>{const p=sampleDocument();assert.throws(()=>parseDocument('{"version":9}'));p.segments[0].start=-1;assert.throws(()=>parseDocument(JSON.stringify(p)));p.segments[0]={start:10,end:2,text:'x'};assert.throws(()=>parseDocument(JSON.stringify(p)));});
+test('size and combined transcript limits enforced',()=>{const p=sampleDocument();p.segments=[{start:0,end:1,text:'a'.repeat(60000)},{start:1,end:2,text:'b'.repeat(50000)}];assert.throws(()=>parseDocument(JSON.stringify(p)));assert.throws(()=>parseDocument(' '.repeat(1024*1024+1)));});
+test('model chunks normalize null ending and preserve spoken text',()=>{const segments=normalizeSegments({chunks:[{timestamp:[0,null],text:' Привет '}]},20);assert.deepEqual(segments,[{start:0,end:20,text:'Привет'}]);assert.deepEqual(normalizeSegments({text:'Речь'},7),[{start:0,end:7,text:'Речь'}]);});
+test('empty ASR output does not invent a transcript',()=>assert.deepEqual(normalizeSegments({text:'  ',chunks:[]},10),[]));
+test('time labels are stable at minute boundaries',()=>{assert.equal(timeLabel(59.99),'00:59');assert.equal(timeLabel(60),'01:00');assert.equal(timeLabel(300),'05:00');assert.equal(timeLabel(-2),'');});
